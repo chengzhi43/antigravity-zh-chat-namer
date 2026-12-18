@@ -1,87 +1,91 @@
-# Antigravity（反重力）中文对话自动命名 (`antigravity-zh-chat-namer`)
+# Antigravity Chinese Conversation Auto-Namer (`antigravity-zh-chat-namer`)
 
-一个面向 **Google Antigravity（反重力）**（App / CLI / IDE，支持 macOS / Linux / Windows）的插件：自动将新建对话命名为 **`[20261218-1328] 中文标题`** 格式，并提供 `/rename-zh` 技能支持手动润色与批量整理历史对话。
+English | [简体中文](./README.zh-CN.md)
 
-## 功能特性
+A cross-platform plugin for **Google Antigravity** (App, CLI, and IDE across macOS, Linux, and Windows) that automatically names every new conversation in **`[YYYYMMDD-HHMM] Chinese Title`** format (for example, `[20261218-1328] 新建对话中文命名与时间编号插件`) and bundles a `/rename-zh` skill for manual refinement and batch normalization of existing conversations.
 
-- **自动时间编号**：按对话创建时的本地时间自动生成 `[YYYYMMDD-HHMM]` 前缀（格式可自定义），侧边栏天然按时间排序。
-- **自动精准中文标题**：通过 `SessionStart` 生命周期钩子在每次新建主对话的首轮注入一次性命名指令，由当前智能体根据首句请求概括 6～18 字简洁中文标题并调用幂等脚本写入，避免 Antigravity 后台默认生成英文标题。
-- **防重复与防覆盖**：自动跳过子代理会话与已有 `[时间编号]` 的中文对话，并记录已完成状态；后续在 UI 中手动改名不会被覆盖，第 2 轮及以后对话也不会重复触发。
-- **全平台零外部依赖**：脚本全部使用标准 Node.js（`node >= 18` 推荐）编写，无第三方 npm 依赖，跨 macOS / Linux / Windows 通用。
-- **技能与批量整理**：内置 `/rename-zh` 技能与 `cli_ctl.js`，支持预览、单条改名与历史对话一键批量规范化。
+## Why This Plugin?
 
-## 安装方法
+Google Antigravity does not currently provide a built-in setting for auto-generated title language or timestamp prefixes—even when chatting in Chinese, its background summarizer frequently generates English titles a few seconds after a thread starts.
 
-### 方式一：通过 Antigravity CLI 一键安装（推荐）
+`antigravity-zh-chat-namer` solves this cleanly using Antigravity's official plugin, `SessionStart` lifecycle hook, and `ConversationService` API:
+
+- **Automatic Timestamp Prefix**: Prepends the conversation's local creation time (`[YYYYMMDD-HHMM]` by default, customizable via `strftime`-style tokens) so the sidebar naturally stays chronologically ordered.
+- **Accurate Chinese Titles**: Injects a one-time `SessionStart` instruction on Turn 1 of each new top-level conversation so the active agent summarizes your first prompt into a concise 6–18 character Chinese title and writes it via `cli_ctl.js ensure` before or over the default English title.
+- **Idempotent & Safe**: Skips subagents and already timestamped Chinese conversations, tracks completed state locally, and never overwrites titles you later rename manually or re-triggers on Turn 2+.
+- **Zero External Dependencies**: Written purely in standard Node.js (`node >= 18` recommended) with built-in `http`/`https`, `fs`, and `os` modules—works across macOS, Linux, and Windows.
+- **Manual & Batch Management (`/rename-zh`)**: Includes the `/rename-zh` skill and CLI utility to inspect status/logs, customize formatting, or batch-rename historical conversations.
+
+## Installation
+
+### Option 1: Install via Antigravity CLI (Recommended)
 
 ```bash
 agy plugin install https://github.com/chengzhi43/antigravity-zh-chat-namer
 ```
 
-或先克隆到本地后安装：
+Or clone locally and install:
 
 ```bash
 git clone https://github.com/chengzhi43/antigravity-zh-chat-namer.git
 agy plugin install ./antigravity-zh-chat-namer
 ```
 
-### 方式二：在 Antigravity 客户端 UI 中安装
+### Option 2: Install via Antigravity App / CLI UI
 
-1. 克隆或下载本仓库到本地目录。
-2. 在 Antigravity 中打开 **Customizations / Plugins**（或 CLI 中运行 `/plugin` → **Discover**）。
-3. 选择 **Install from local directory**，指向本仓库目录即可。
+1. Clone or download this repository.
+2. In Antigravity, open **Customizations / Plugins** (or run `/plugin` in the CLI and switch to **Discover**).
+3. Choose **Install from local directory** and select the cloned folder.
 
-## 权限免确认提示（可选）
+## Permission Allowlist (Optional)
 
-本插件首轮通过 `run_command` 调用本地 `ConversationService` 写入对话标题。在 **Auto** / **Turbo** 权限模式下可自动静默运行；如果在 **Request Review** 模式下弹出确认提示，只需点击一次 **Always Allow**，或在 **Settings > Permissions > Allow** 中加入：
+On Turn 1 of a new conversation, the agent calls `cli_ctl.js` via `run_command` to update the conversation title through the local `ConversationService`. Under **Auto** or **Turbo** permission presets, this runs automatically. If you use **Request Review**, click **Always Allow** once or add the following rule under **Settings > Permissions > Allow**:
 
-- **macOS / Linux**：
+- **macOS / Linux**:
   ```text
   command(node ~/.gemini/config/plugins/zh-chat-namer/scripts/cli_ctl.js)
   ```
-- **Windows**：
+- **Windows**:
   ```text
   command(node %USERPROFILE%\.gemini\config\plugins\zh-chat-namer\scripts\cli_ctl.js)
   ```
 
-## 配置与数据目录
+## Configuration & Data Directory
 
-插件会在各系统的本地应用数据目录保存 `config.json`、`state/` 与 `namer.log`（可通过环境变量 `ANTIGRAVITY_ZH_NAMER_DATA_DIR` 覆盖）：
+Runtime settings (`config.json`), completion markers (`state/`), and logs (`namer.log`) are stored in your OS local app-data directory (override with `ANTIGRAVITY_ZH_NAMER_DATA_DIR`):
 
-- **macOS**：`~/Library/Application Support/antigravity-zh-chat-namer/`
-- **Linux**：`~/.local/share/antigravity-zh-chat-namer/`
-- **Windows**：`%LOCALAPPDATA%\antigravity-zh-chat-namer\`
+- **macOS**: `~/Library/Application Support/antigravity-zh-chat-namer/`
+- **Linux**: `~/.local/share/antigravity-zh-chat-namer/`
+- **Windows**: `%LOCALAPPDATA%\antigravity-zh-chat-namer\`
 
-常用配置项（可通过 `node .../cli_ctl.js config --set key=value` 修改）：
-
-| 配置键 | 默认值 | 说明 |
+| Key | Default | Description |
 | --- | --- | --- |
-| `enabled` | `true` | 是否启用自动命名 |
-| `timeFormat` | `"[%Y%m%d-%H%M]"` | 时间编号格式（支持 `%Y` `%m` `%d` `%H` `%M` `%S`） |
-| `titleSeparator` | `" "` | 时间编号与中文标题之间的分隔符 |
-| `maxTitleLength` | `24` | 中文标题主体最大长度 |
-| `translateProvider` | `"auto"` | 批量整理脚本使用的翻译/提取策略（`auto` \| `google-gtx` \| `extract` \| `llm`） |
-| `skipSubagents` | `true` | 是否跳过子代理对话 |
-| `respectExistingTimestamp` | `true` | 已有时间编号且为中文标题时跳过不覆盖 |
-| `llm` | `{"provider": "none"}` | 可选接入 `gemini` 或 `openai` 兼容接口，供命令行批量归纳使用 |
+| `enabled` | `true` | Enable or disable automatic naming |
+| `timeFormat` | `"[%Y%m%d-%H%M]"` | Timestamp prefix pattern (`%Y`, `%m`, `%d`, `%H`, `%M`, `%S`) |
+| `titleSeparator` | `" "` | Separator between timestamp prefix and Chinese title |
+| `maxTitleLength` | `24` | Maximum length of the Chinese title body |
+| `translateProvider` | `"auto"` | Translation/extraction strategy for CLI batch runs (`auto` \| `google-gtx` \| `extract` \| `llm`) |
+| `skipSubagents` | `true` | Skip child/subagent conversations |
+| `respectExistingTimestamp` | `true` | Skip conversations that already have a timestamped Chinese title |
+| `llm` | `{"provider": "none"}` | Optional `gemini` or `openai`-compatible config for CLI batch summarization |
 
-## 常用命令与技能
+## CLI & Skill Usage
 
-在对话中直接输入 `/rename-zh`，或通过终端运行：
+Invoke `/rename-zh` inside any Antigravity conversation, or run commands directly in your terminal:
 
 ```bash
-# 查看运行状态与语言服务器连通性
+# Check plugin status and Language Server connectivity
 node ~/.gemini/config/plugins/zh-chat-namer/scripts/cli_ctl.js status
 
-# 查看或修改配置
+# View or update configuration
 node ~/.gemini/config/plugins/zh-chat-namer/scripts/cli_ctl.js config
 node ~/.gemini/config/plugins/zh-chat-namer/scripts/cli_ctl.js config --set timeFormat="[%m%d-%H%M]"
 
-# 预览并批量整理所有历史对话
+# Preview and batch-normalize all historical conversations
 node ~/.gemini/config/plugins/zh-chat-namer/scripts/cli_ctl.js rename-all --dry-run
 node ~/.gemini/config/plugins/zh-chat-namer/scripts/cli_ctl.js rename-all
 
-# 查看最近日志
+# Inspect recent logs
 node ~/.gemini/config/plugins/zh-chat-namer/scripts/cli_ctl.js logs --lines 50
 ```
 
