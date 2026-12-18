@@ -1,0 +1,28 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "zh-chat-namer",
+  "displayName": "中文对话自动命名（Antigravity 反重力版）",
+  "version": "1.0.0",
+  "description": "自动将新建 Google Antigravity（反重力）对话命名为「[20261218-1328] 中文标题」格式，并支持通过 /rename-zh 技能批量将历史对话统一为中文与时间编号。",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "把当前对话重命名为更贴切的中文标题（保留时间编号）",
+    "批量整理并统一所有历史对话为「时间编号 + 中文名称」",
+    "查看中文对话自动命名插件的状态、日志与配置"
+  ],
+  "author": {
+    "name": "chengzhi43",
+    "url": "https://github.com/chengzhi43"
+  },
+  "homepage": "https://github.com/chengzhi43/antigravity-zh-chat-namer",
+  "repository": "https://github.com/chengzhi43/antigravity-zh-chat-namer",
+  "license": "MIT",
+  "keywords": [
+    "chinese",
+    "naming",
+    "title",
+    "conversations",
+    "hooks",
+    "timestamp"
+  ]
+}

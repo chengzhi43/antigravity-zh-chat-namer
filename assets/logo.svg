@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2563EB"/>
+      <stop offset="100%" stop-color="#4F46E5"/>
+    </linearGradient>
+  </defs>
+  <rect x="12" y="12" width="104" height="104" rx="24" fill="url(#bgGrad)"/>
+  <path d="M36 42h56a8 8 0 0 1 8 8v30a8 8 0 0 1-8 8H58l-14 12v-12h-8a8 8 0 0 1-8-8V50a8 8 0 0 1 8-8z" fill="#FFFFFF" fill-opacity="0.96"/>
+  <text x="51" y="73" text-anchor="middle" font-family="-apple-system, BlinkMacSystemFont, PingFang SC, Microsoft YaHei, sans-serif" font-size="26" font-weight="700" fill="#1E3A8A">中</text>
+  <circle cx="84" cy="65" r="12" fill="none" stroke="#2563EB" stroke-width="3.2"/>
+  <path d="M84 58v7.5l5 3" fill="none" stroke="#2563EB" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
